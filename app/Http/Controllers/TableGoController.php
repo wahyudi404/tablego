@@ -62,7 +62,7 @@ class TableGoController extends Controller
         return Inertia::render('Customer', [
             'restaurant' => $this->restaurant(),
             'categories' => $this->menuPayload(),
-            'tables' => DiningTable::orderBy('sort')->orderBy('id')->get(['id', 'name', 'code']),
+            'tables' => DiningTable::orderBy('sort')->orderBy('id')->get(['id', 'name', 'code', 'seats']),
             'lockedTable' => $request->query('meja'),
         ]);
     }
@@ -150,7 +150,7 @@ class TableGoController extends Controller
             'user' => ['name' => $request->user()->name, 'username' => $request->user()->username, 'role' => $request->user()->role],
             'restaurant' => $this->restaurant(),
             'categories' => $this->menuPayload(),
-            'tables' => DiningTable::orderBy('sort')->orderBy('id')->get(['id', 'name', 'code']),
+            'tables' => DiningTable::orderBy('sort')->orderBy('id')->get(['id', 'name', 'code', 'seats']),
             'orders' => Order::with(['items', 'table'])->latest()->limit(100)->get()
                 ->map(fn ($o) => $this->orderPayload($o))->values(),
             'accounts' => User::orderBy('id')->get(['id', 'name', 'username', 'role']),
@@ -213,7 +213,8 @@ class TableGoController extends Controller
 
     public function saveTable(Request $request, ?DiningTable $table = null)
     {
-        $data = $request->validate(['name' => 'required|string|max:60']);
+        $data = $request->validate(['name' => 'required|string|max:60', 'seats' => 'nullable|integer|min:1|max:20']);
+        $data['seats'] = $data['seats'] ?? 4;
         if ($table) {
             $table->update($data);
         } else {

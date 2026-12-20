@@ -18,11 +18,11 @@ async function drawCard(ctx, ox, oy, w, h, restaurantName, table) {
   ctx.translate(ox, oy);
   ctx.scale(s, s);
   const W = 1240, H = 1754;
-  ctx.fillStyle = '#111318';
+  ctx.fillStyle = '#141414';
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#cfc4f5';
+  ctx.fillStyle = '#b7a6f5';
   ctx.beginPath(); ctx.arc(W + 40, -60, 330, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#c8f169';
+  ctx.fillStyle = '#c8f04b';
   ctx.beginPath(); ctx.arc(-70, H + 40, 300, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,.22)';
   ctx.lineWidth = 3;
@@ -32,7 +32,7 @@ async function drawCard(ctx, ox, oy, w, h, restaurantName, table) {
   ctx.font = '800 44px "Plus Jakarta Sans", sans-serif';
   const name = (restaurantName || 'TableGo').toUpperCase();
   const pillW = ctx.measureText(name).width + 96;
-  ctx.fillStyle = '#c8f169';
+  ctx.fillStyle = '#c8f04b';
   roundRect(ctx, (W - pillW) / 2, 120, pillW, 84, 42); ctx.fill();
   ctx.fillStyle = '#14161a';
   ctx.fillText(name, W / 2, 176);
@@ -42,12 +42,12 @@ async function drawCard(ctx, ox, oy, w, h, restaurantName, table) {
   ctx.fillText('Order Here', W / 2, 370);
   ctx.fillStyle = 'rgba(255,255,255,.72)';
   ctx.font = '500 44px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('Scan the QR to see the menu & order', W / 2, 448);
+  ctx.fillText('Scan the QR to view the menu & order', W / 2, 448);
 
   const qrData = await QRCode.toDataURL(tableUrl(table.code), { width: 760, margin: 1, color: { dark: '#14161a', light: '#ffffff' } });
   const img = new Image();
   await new Promise((resolve) => { img.onload = resolve; img.src = qrData; });
-  ctx.fillStyle = '#cfc4f5';
+  ctx.fillStyle = '#b7a6f5';
   roundRect(ctx, 252, 540, 760, 760, 64); ctx.fill();
   ctx.fillStyle = '#ffffff';
   roundRect(ctx, 240, 528, 760, 760, 64); ctx.fill();
@@ -56,12 +56,12 @@ async function drawCard(ctx, ox, oy, w, h, restaurantName, table) {
   ctx.font = '800 54px "Plus Jakarta Sans", sans-serif';
   const tName = table.name.toUpperCase();
   const tW = ctx.measureText(tName).width + 110;
-  ctx.fillStyle = '#c8f169';
+  ctx.fillStyle = '#c8f04b';
   roundRect(ctx, (W - tW) / 2, 1360, tW, 96, 48); ctx.fill();
   ctx.fillStyle = '#14161a';
   ctx.fillText(tName, W / 2, 1426);
 
-  const steps = [['1', 'Scan the QR', '#c8f169'], ['2', 'Pick your menu', '#cfc4f5'], ['3', 'Food is served', '#ffffff']];
+  const steps = [['1', 'Scan QR', '#c8f04b'], ['2', 'Choose dishes', '#b7a6f5'], ['3', 'Order served', '#ffffff']];
   steps.forEach(([n, label, color], i) => {
     const cx = 280 + i * 340;
     ctx.fillStyle = color;

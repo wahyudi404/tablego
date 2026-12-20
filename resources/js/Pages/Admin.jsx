@@ -375,53 +375,88 @@ function MenuAdmin({ categories }) {
 function QrImage({ code }) {
   const ref = useRef(null);
   useEffect(() => {
-    QRCode.toCanvas(ref.current, tableUrl(code), { width: 220, margin: 1, color: { dark: '#14161a', light: '#ffffff' } }).catch(() => {});
+    QRCode.toCanvas(ref.current, tableUrl(code), { width: 288, margin: 1, color: { dark: '#14161a', light: '#ffffff' } })
+      .then(() => { if (ref.current) { ref.current.style.width = '144px'; ref.current.style.height = '144px'; } })
+      .catch(() => {});
   }, [code]);
-  return <canvas ref={ref} style={{ width: 180, height: 180, borderRadius: 16, background: '#fff' }} />;
+  return <canvas ref={ref} width={288} height={288} />;
+}
+
+function QrCardPreview({ table, restaurant }) {
+  return (
+    <div className="qr-preview">
+      <span className="qr-rest">{restaurant.name}</span>
+      <div className="qr-title">Order Here</div>
+      <p className="qr-sub">Scan the QR to view the menu &amp; order</p>
+      <div><span className="qr-frame"><QrImage code={table.code} /></span></div>
+      <span className="qr-table">{table.name}</span>
+      <div className="qr-steps">
+        <span className="qr-step"><i style={{ background: '#c8f04b' }}>1</i>Scan QR</span>
+        <span className="qr-step"><i style={{ background: '#b7a6f5' }}>2</i>Choose dishes</span>
+        <span className="qr-step"><i style={{ background: '#ffffff' }}>3</i>Order served</span>
+      </div>
+      <p className="qr-foot">Pay at the cashier · TableGo</p>
+    </div>
+  );
 }
 
 function TablesAdmin({ tables, restaurant }) {
-  const [name, setName] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [form, setForm] = useState({ name: '', seats: 4 });
   const [editing, setEditing] = useState(null);
   return (
     <>
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 18 }}>
-        <form style={{ display: 'flex', gap: 8 }} onSubmit={(e) => { e.preventDefault(); router.post('/admin/tables', { name }, { onSuccess: () => setName(''), preserveScroll: true }); }}>
-          <input className="field" style={{ width: 190 }} placeholder="New table name" value={name} onChange={(e) => setName(e.target.value)} />
-          <button type="submit" className="btn btn-black" disabled={!name.trim()}><Plus size={16} /> Add table</button>
-        </form>
+      <div className="qr-actions">
         {tables.length ? (
-          <button type="button" className="btn btn-ghost" onClick={() => downloadA4Sheet(restaurant.name, tables)}>
-            <Download size={16} /> Download A4 sheet (4 cards)
+          <button type="button" className="btn btn-lime" onClick={() => downloadA4Sheet(restaurant.name, tables)}>
+            <Download size={16} /> Download all cards
           </button>
         ) : null}
+        <button type="button" className="btn btn-black" onClick={() => { setForm({ name: '', seats: 4 }); setAdding(true); }}>
+          <Plus size={16} /> Add table
+        </button>
       </div>
-      <div className="table-grid">
+      <div className="qr-grid">
         {tables.map((t) => (
-          <article key={t.id} className="card" style={{ textAlign: 'center', padding: 20 }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: 17, fontWeight: 800 }}>{t.name}</h3>
-            <div style={{ display: 'flex', justifyContent: 'center' }}><QrImage code={t.code} /></div>
-            <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
-              <button type="button" className="btn btn-lime" style={{ flex: 1, padding: '11px 8px' }} onClick={() => downloadTableCard(restaurant.name, t)}>
+          <article key={t.id} className="qr-card">
+            <h3>{t.name}</h3>
+            <p className="qr-meta">{t.seats ?? 4} seats · code {t.code}</p>
+            <QrCardPreview table={t} restaurant={restaurant} />
+            <div className="qr-btns">
+              <button type="button" className="btn btn-lime" onClick={() => downloadTableCard(restaurant.name, t)}>
                 <Download size={15} /> Download card
               </button>
-              <a className="btn btn-black" style={{ flex: 1, padding: '11px 8px' }} href={'/?meja=' + t.code} target="_blank" rel="noreferrer">Open menu</a>
+              <a className="btn btn-black" href={'/?meja=' + t.code} target="_blank" rel="noreferrer">Open menu</a>
             </div>
-            <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', marginTop: 10 }}>
-              <button type="button" className="icon-circle" style={{ width: 36, height: 36 }} aria-label="Edit table" onClick={() => setEditing({ ...t })}><Pencil size={15} /></button>
-              <button type="button" className="icon-circle" style={{ width: 36, height: 36 }} aria-label="Delete table"
+            <div className="qr-icons">
+              <button type="button" className="icon-circle" aria-label="Edit table" onClick={() => setEditing({ ...t, seats: t.seats ?? 4 })}><Pencil size={15} /></button>
+              <button type="button" className="icon-circle" aria-label="Delete table"
                 onClick={() => { if (confirm('Delete ' + t.name + '?')) router.delete('/admin/tables/' + t.id, { preserveScroll: true }); }}><Trash2 size={15} /></button>
             </div>
           </article>
         ))}
       </div>
       {!tables.length ? <section className="card"><p className="muted" style={{ margin: 0 }}>No tables yet. Add your first table to get its QR card.</p></section> : null}
+      {adding ? (
+        <Modal title="Add table" onClose={() => setAdding(false)}>
+          <form onSubmit={(e) => { e.preventDefault(); router.post('/admin/tables', form, { onSuccess: () => setAdding(false), preserveScroll: true }); }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div><label className="flabel">Table name</label>
+              <input className="field" required placeholder="Table 9" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+            <div><label className="flabel">Seats</label>
+              <input className="field" type="number" min="1" max="20" required value={form.seats} onChange={(e) => setForm({ ...form, seats: e.target.value })} /></div>
+            <button type="submit" className="btn btn-black" style={{ padding: 13 }}>Add table</button>
+          </form>
+        </Modal>
+      ) : null}
       {editing ? (
         <Modal title="Edit table" onClose={() => setEditing(null)}>
-          <form onSubmit={(e) => { e.preventDefault(); router.put('/admin/tables/' + editing.id, { name: editing.name }, { onSuccess: () => setEditing(null), preserveScroll: true }); }}
+          <form onSubmit={(e) => { e.preventDefault(); router.put('/admin/tables/' + editing.id, { name: editing.name, seats: editing.seats }, { onSuccess: () => setEditing(null), preserveScroll: true }); }}
             style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div><label className="flabel">Table name</label>
               <input className="field" required value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></div>
+            <div><label className="flabel">Seats</label>
+              <input className="field" type="number" min="1" max="20" required value={editing.seats} onChange={(e) => setEditing({ ...editing, seats: e.target.value })} /></div>
             <button type="submit" className="btn btn-black" style={{ padding: 13 }}>Save table</button>
           </form>
         </Modal>

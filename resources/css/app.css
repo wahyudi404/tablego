@@ -123,3 +123,30 @@ label.flabel{display:block;font-size:13px;font-weight:700;margin:0 0 6px}
 }
 
 .cat-row .filter-pill{flex:none;white-space:nowrap}
+
+/* Tables & QR — print-card preview, matching the Ruang design */
+.qr-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-bottom:18px}
+.qr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.qr-card{background:var(--card);border-radius:28px;padding:20px;min-width:0}
+.qr-card h3{margin:0;font-size:20px;font-weight:800}
+.qr-meta{margin:2px 0 14px;color:var(--dim);font-size:13px}
+.qr-preview{position:relative;overflow:hidden;background:#141414;color:#fff;border-radius:24px;text-align:center;padding:26px 18px 20px}
+.qr-preview::before{content:"";position:absolute;width:120px;height:120px;border-radius:50%;background:#b7a6f5;top:-62px;right:-42px}
+.qr-preview::after{content:"";position:absolute;width:104px;height:104px;border-radius:50%;background:#c8f04b;bottom:-64px;left:-46px}
+.qr-preview>*{position:relative;z-index:1}
+.qr-rest{display:inline-block;background:#c8f04b;color:#141414;border-radius:999px;padding:5px 16px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.qr-title{margin:16px 0 4px;font-size:27px;font-weight:800;letter-spacing:-.01em}
+.qr-sub{margin:0;color:#c9c9c9;font-size:13px}
+.qr-frame{display:inline-block;background:#fff;border-radius:20px;padding:10px;margin:20px 0 18px;box-shadow:6px 6px 0 #b7a6f5;line-height:0}
+.qr-frame canvas{width:144px;height:144px}
+.qr-table{display:inline-block;background:#c8f04b;color:#141414;border-radius:999px;padding:6px 22px;font-size:16px;font-weight:800;text-transform:uppercase}
+.qr-steps{display:flex;justify-content:space-around;gap:8px;margin-top:20px}
+.qr-step{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;font-weight:600;min-width:0}
+.qr-step i{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:800;color:#141414}
+.qr-foot{margin:16px 0 0;color:#9a9a9a;font-size:12px}
+.qr-btns{display:flex;gap:8px;margin-top:16px}
+.qr-btns .btn{flex:1;height:44px;padding:0 8px}
+.qr-icons{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
+.qr-icons .icon-circle{width:36px;height:36px;background:color-mix(in srgb,var(--ink) 6%,transparent);border-color:transparent}
+@media (max-width:1200px){.qr-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:720px){.qr-grid{grid-template-columns:1fr}.qr-actions{justify-content:flex-start}}
