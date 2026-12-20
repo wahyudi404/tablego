@@ -90,7 +90,10 @@ label.flabel{display:block;font-size:13px;font-weight:700;margin:0 0 6px}
 .dish-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:16px}
 .dish{background:var(--card);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
 .dish img{width:100%;height:150px;object-fit:cover;display:block;background:var(--lav-soft)}
+.dish-photo-empty{height:150px;background:var(--lav-soft);flex:none}
 .dish-body{padding:16px;display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.dish-name{margin:0;font-size:16px;font-weight:800}
+.dish-desc{margin:0;font-size:13px;line-height:1.5}
 .dish-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px}
 .qty-ctl{display:inline-flex;align-items:center;gap:4px;background:var(--black);color:#fff;border-radius:999px;padding:4px}
 .qty-ctl button{width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:#fff;display:inline-flex;align-items:center;justify-content:center}
@@ -118,16 +121,23 @@ label.flabel{display:block;font-size:13px;font-weight:700;margin:0 0 6px}
 }
 @media (max-width:560px){
   .cust-wrap{padding:0 14px 120px}
-  .dish-grid{grid-template-columns:1fr 1fr;gap:12px}
-  .dish img{height:104px}
-  .dish-body{padding:12px}
-  .dish-foot{flex-direction:column;align-items:stretch;gap:8px}
-  .dish-foot .btn{width:100%}
-  .dish-foot .qty-ctl{width:100%;justify-content:space-between}
-  .dish-body .field{min-width:0}
+  .cust-head{padding:16px 0 14px}
+  .hero{min-height:252px}
+  .hero-body{padding:22px 20px;width:100%}
+  .dish-grid{grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  .dish img{height:auto;aspect-ratio:4/3}
+  .dish-photo-empty{height:auto;aspect-ratio:4/3}
+  .dish-body{padding:14px;gap:8px}
+  .dish-badge{flex:none}
+  .dish-name{line-height:1.3}
+  .dish-desc{line-height:1.55}
+  .dish-foot{flex-direction:column;align-items:stretch;gap:8px;padding-top:6px}
+  .dish-foot .btn{width:100%;height:40px}
+  .dish-foot .qty-ctl{width:100%;height:40px;justify-content:space-between}
+  .dish-foot .pill{align-self:flex-start;height:40px;padding:0 16px}
+  .dish-body .field{min-width:0;height:38px}
   .cart-bar{width:calc(100% - 20px);padding:8px 8px 8px 18px;gap:10px}
   .cart-bar .btn{padding:11px 16px}
-  .hero-body{padding:20px}
   .big-num{font-size:36px}
 }
 

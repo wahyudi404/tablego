@@ -16,6 +16,13 @@ export default function Customer({ restaurant, categories, tables, lockedTable }
 
   useEffect(() => { if (locked) setTable(locked); }, [locked]);
 
+  // Always open the customer home from the top so the header and hero
+  // are never clipped by a restored scroll position.
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+  }, []);
+
   useEffect(() => {
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem('tg-last-order') || 'null'); } catch (e) {}
@@ -139,11 +146,11 @@ export default function Customer({ restaurant, categories, tables, lockedTable }
               const qty = cart[item.id]?.qty || 0;
               return (
                 <article key={item.id} className="dish" style={{ opacity: item.available ? 1 : .55 }}>
-                  {item.image_url ? <img src={item.image_url} alt={item.name} loading="lazy" /> : <div style={{ height: 150, background: 'var(--lav-soft)' }} />}
+                  {item.image_url ? <img src={item.image_url} alt={item.name} loading="lazy" /> : <div className="dish-photo-empty" />}
                   <div className="dish-body">
-                    <span className="pill pill-soft" style={{ alignSelf: 'flex-start' }}>{item.categoryName}</span>
-                    <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800 }}>{item.name}</h3>
-                    {item.description ? <p className="muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.5 }}>{item.description}</p> : null}
+                    <span className="pill pill-soft dish-badge" style={{ alignSelf: 'flex-start' }}>{item.categoryName}</span>
+                    <h3 className="dish-name">{item.name}</h3>
+                    <p className="muted dish-desc">{item.description || ''}</p>
                     <div className="dish-foot">
                       <span style={{ fontWeight: 800 }}>{rp(item.price)}</span>
                       {!item.available ? <span className="pill pill-soft">Sold out</span> : qty === 0 ? (
@@ -158,10 +165,12 @@ export default function Customer({ restaurant, categories, tables, lockedTable }
                         </span>
                       )}
                     </div>
-                    {qty > 0 ? (
-                      <input className="field" style={{ padding: '8px 12px', fontSize: 13 }} placeholder="Add a note"
-                        value={cart[item.id]?.note || ''} onChange={(e) => setNote(item, e.target.value)} />
-                    ) : null}
+                    <div className="dish-note">
+                      {qty > 0 ? (
+                        <input className="field" style={{ padding: '8px 12px', fontSize: 13 }} placeholder="Add a note"
+                          value={cart[item.id]?.note || ''} onChange={(e) => setNote(item, e.target.value)} />
+                      ) : null}
+                    </div>
                   </div>
                 </article>
               );
