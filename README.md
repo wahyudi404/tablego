@@ -14,9 +14,8 @@ from one dashboard.
   dishes with notes, and send the order without an account.
 - **Order tracking** — guests follow their last order on their
   phone: new, cooking, then completed.
-- **Dashboard** — orders and revenue today with a 7-day chart,
-  order status donut, revenue for the last 7 days, the kitchen
-  queue, sales by category, and the latest orders.
+- **Dashboard** — today's orders and revenue, the week at a
+  glance, the kitchen queue, and the latest orders.
 - **Orders** — incoming orders with table, guest name, items, and
   notes. Staff start cooking, complete, or cancel each order.
 - **Menu** — categories and dishes with photo, description, and
@@ -24,8 +23,8 @@ from one dashboard.
 - **Tables & QR** — add tables and download a print-ready QR card
   per table, or an A4 sheet with four cards and cut lines. The QR
   always points at the address the app is running on.
-- **Reports** — sales this week day by day, best sellers this
-  week, and sales by category, computed from real orders.
+- **Reports** — sales and best sellers for the week, computed
+  from real orders.
 - **Settings** — restaurant name, tagline, and cover photo shown
   to guests, plus staff accounts for admin, cashier, and kitchen.
 - **Accounts & security** — username and password sign-in for
