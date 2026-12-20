@@ -113,7 +113,7 @@ class TableGoController extends Controller
         return Order::where('status', '!=', 'cancelled');
     }
 
-    private function adminData(Request $request): array
+    private function adminData(Request $request, string $section = 'dashboard'): array
     {
         $today = Carbon::today();
         $weekStart = Carbon::now()->startOfWeek(Carbon::MONDAY);
@@ -146,7 +146,26 @@ class TableGoController extends Controller
             ->selectRaw('order_items.name as name, SUM(order_items.qty) as qty, SUM(order_items.price * order_items.qty) as revenue')
             ->orderByDesc('qty')->limit(5)->get();
 
+        $orderFilter = in_array($request->query('status'), ['active', 'new', 'cooking', 'completed', 'cancelled', 'all'], true)
+            ? $request->query('status') : 'active';
+        $ordersQuery = Order::with(['items', 'table'])->latest();
+        if ($orderFilter === 'active') {
+            $ordersQuery->whereIn('status', ['new', 'cooking']);
+        } elseif ($orderFilter !== 'all') {
+            $ordersQuery->where('status', $orderFilter);
+        }
+        $ordersPage = $section === 'orders' ? $ordersQuery->paginate(20)->withQueryString() : null;
+
         return [
+            'order_filter' => $orderFilter,
+            'orders_page' => $ordersPage ? [
+                'data' => collect($ordersPage->items())->map(fn ($o) => $this->orderPayload($o))->values(),
+                'current_page' => $ordersPage->currentPage(),
+                'last_page' => $ordersPage->lastPage(),
+                'total' => $ordersPage->total(),
+                'prev_page_url' => $ordersPage->previousPageUrl(),
+                'next_page_url' => $ordersPage->nextPageUrl(),
+            ] : null,
             'user' => ['name' => $request->user()->name, 'username' => $request->user()->username, 'role' => $request->user()->role],
             'restaurant' => $this->restaurant(),
             'categories' => $this->menuPayload(),
@@ -175,7 +194,7 @@ class TableGoController extends Controller
 
     public function admin(Request $request, string $section = 'dashboard')
     {
-        return Inertia::render('Admin', ['section' => $section] + $this->adminData($request));
+        return Inertia::render('Admin', ['section' => $section] + $this->adminData($request, $section));
     }
 
     public function updateOrderStatus(Request $request, Order $order)

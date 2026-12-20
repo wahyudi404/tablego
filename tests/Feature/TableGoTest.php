@@ -95,6 +95,25 @@ class TableGoTest extends TestCase
         $this->assertDatabaseHas('settings', ['key' => 'restaurant_name', 'value' => 'Warung Baru']);
     }
 
+    public function test_orders_paginate_twenty_per_page_with_status_filter(): void
+    {
+        [, , $table] = $this->makeMenu();
+        for ($i = 0; $i < 25; $i++) {
+            Order::create(['code' => 'TG-' . $i, 'dining_table_id' => $table->id, 'customer_name' => 'Guest ' . $i,
+                'status' => 'completed', 'total' => 10000, 'track_token' => 'token-' . $i]);
+        }
+        $this->post('/login', ['username' => 'admin', 'password' => 'admin']);
+        $this->get('/admin/orders?status=completed')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('orders_page.total', 25)
+                ->where('orders_page.last_page', 2)
+                ->has('orders_page.data', 20));
+        $this->get('/admin/orders?status=completed&page=2')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('orders_page.current_page', 2)
+                ->has('orders_page.data', 5));
+    }
+
     public function test_customer_home_loads_with_table_parameter(): void
     {
         $this->makeMenu();

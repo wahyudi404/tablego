@@ -259,20 +259,31 @@ function Dashboard({ stats, orders }) {
   );
 }
 
-function Orders({ orders }) {
-  const [filter, setFilter] = useState('active');
-  const shown = orders.filter((o) =>
-    filter === 'all' ? true : filter === 'active' ? (o.status === 'new' || o.status === 'cooking') : o.status === filter);
+function Orders({ ordersPage, orderFilter }) {
+  const shown = ordersPage?.data || [];
+  const go = (url) => { if (url) router.get(url, {}, { preserveScroll: true }); };
   return (
     <>
       <div className="filter-row">
         {[['active', 'Active'], ['new', 'New'], ['cooking', 'Cooking'], ['completed', 'Completed'], ['cancelled', 'Cancelled'], ['all', 'All']].map(([key, label]) => (
-          <button key={key} type="button" className={'filter-pill' + (filter === key ? ' active' : '')} onClick={() => setFilter(key)}>{label}</button>
+          <button key={key} type="button" className={'filter-pill' + (orderFilter === key ? ' active' : '')}
+            onClick={() => router.get('/admin/orders', { status: key }, { preserveScroll: true })}>{label}</button>
         ))}
       </div>
       {shown.length ? (
         <div className="table-grid">{shown.map((o) => <OrderCard key={o.id} order={o} />)}</div>
       ) : <section className="card"><p className="muted" style={{ margin: 0 }}>No orders here yet.</p></section>}
+      {ordersPage && ordersPage.total > 20 ? (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, marginTop: 20 }}>
+          <button type="button" className="btn btn-ghost" disabled={!ordersPage.prev_page_url}
+            onClick={() => go(ordersPage.prev_page_url)}>Previous</button>
+          <span className="muted" style={{ fontSize: 13.5, fontWeight: 700 }}>
+            Page {ordersPage.current_page} of {ordersPage.last_page}
+          </span>
+          <button type="button" className="btn btn-ghost" disabled={!ordersPage.next_page_url}
+            onClick={() => go(ordersPage.next_page_url)}>Next</button>
+        </div>
+      ) : null}
     </>
   );
 }
@@ -595,7 +606,7 @@ function SettingsAdmin({ restaurant, accounts, user }) {
 }
 
 export default function Admin(props) {
-  const { section, user, restaurant, stats, orders, categories, tables, accounts } = props;
+  const { section, user, restaurant, stats, orders, orders_page, order_filter, categories, tables, accounts } = props;
   const [dark, toggleTheme] = useTheme();
   const [title, subtitle] = TITLES[section] || TITLES.dashboard;
   useEffect(() => {
@@ -641,7 +652,7 @@ export default function Admin(props) {
           </div>
         </div>
         {section === 'dashboard' ? <Dashboard stats={stats} orders={orders} /> : null}
-        {section === 'orders' ? <Orders orders={orders} /> : null}
+        {section === 'orders' ? <Orders ordersPage={orders_page} orderFilter={order_filter} /> : null}
         {section === 'menu' ? <MenuAdmin categories={categories} /> : null}
         {section === 'tables' ? <TablesAdmin tables={tables} restaurant={restaurant} /> : null}
         {section === 'reports' ? <Reports stats={stats} /> : null}
