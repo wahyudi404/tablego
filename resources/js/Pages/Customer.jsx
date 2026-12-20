@@ -144,7 +144,7 @@ export default function Customer({ restaurant, categories, tables, lockedTable }
                     <span className="pill pill-soft" style={{ alignSelf: 'flex-start' }}>{item.categoryName}</span>
                     <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800 }}>{item.name}</h3>
                     {item.description ? <p className="muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.5 }}>{item.description}</p> : null}
-                    <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingTop: 8 }}>
+                    <div className="dish-foot">
                       <span style={{ fontWeight: 800 }}>{rp(item.price)}</span>
                       {!item.available ? <span className="pill pill-soft">Sold out</span> : qty === 0 ? (
                         <button type="button" className="btn btn-lime" style={{ padding: '8px 16px' }} onClick={() => setQty(item, 1)}>
@@ -159,7 +159,7 @@ export default function Customer({ restaurant, categories, tables, lockedTable }
                       )}
                     </div>
                     {qty > 0 ? (
-                      <input className="field" style={{ padding: '8px 12px', fontSize: 13 }} placeholder="Note, e.g. less spicy"
+                      <input className="field" style={{ padding: '8px 12px', fontSize: 13 }} placeholder="Add a note"
                         value={cart[item.id]?.note || ''} onChange={(e) => setNote(item, e.target.value)} />
                     ) : null}
                   </div>
